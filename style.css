@@ -30,3 +30,6 @@ th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;white-
 ul{list-style:none;margin:0;padding:0}li{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 li span{flex:1;min-width:0;overflow-wrap:anywhere}li.done span{text-decoration:line-through;color:var(--mut)}
 .badge.off{opacity:.65}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}legend{font-weight:700;padding:0 0 6px}
+.check{flex-direction:row;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.check input{width:20px;height:20px;accent-color:var(--bar)}

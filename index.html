@@ -25,7 +25,7 @@
 
  <div id="app" class="stack" hidden>
   <nav id="nav">
-   <a href="#bugun">Bugun</a><a href="#fanlar">Fanlarim</a><a href="#vazifalar">Vazifalar</a><a href="#hisobot">Hisobot</a><a href="#reyting">Reyting</a><a href="#yutuqlar">Yutuqlar</a><a href="#profil">Profil</a>
+   <a href="#bugun">Bugun</a><a href="#ibodat">Ibodat</a><a href="#fanlar">Fanlarim</a><a href="#vazifalar">Vazifalar</a><a href="#hisobot">Hisobot</a><a href="#reyting">Reyting</a><a href="#yutuqlar">Yutuqlar</a><a href="#profil">Profil</a>
   </nav>
 
   <section data-view="bugun">
@@ -41,6 +41,27 @@
     <label class="habit"><span><b>Suv ichish</b><small>4 stakan 5 ball, 8 stakan 10 ball</small></span><input id="water" type="number" min="0" max="40" placeholder="stakan"></label>
     <button class="main">Saqlash</button>
    </form>
+  </section>
+
+  <section data-view="ibodat">
+   <div class="row"><button id="iprev" aria-label="Oldingi kun">‹</button><h2 id="iTitle"></h2><button id="inext" aria-label="Keyingi kun">›</button></div>
+   <form id="worshipForm" class="stack">
+    <fieldset><legend>Besh vaqt namoz</legend>
+     <label class="check"><input id="bomdod" type="checkbox"> Bomdod</label>
+     <label class="check"><input id="peshin" type="checkbox"> Peshin</label>
+     <label class="check"><input id="asr" type="checkbox"> Asr</label>
+     <label class="check"><input id="shom" type="checkbox"> Shom</label>
+     <label class="check"><input id="xufton" type="checkbox"> Xufton</label>
+    </fieldset>
+    <div class="habit"><label for="salovat"><b>Salovat</b></label><input id="salovat" type="number" min="0" max="100000" placeholder="marta"></div>
+    <div class="seg"><button type="button" data-add="salovat" data-n="10">+10</button><button type="button" data-add="salovat" data-n="33">+33</button><button type="button" data-add="salovat" data-n="100">+100</button></div>
+    <div class="habit"><label for="istigfor"><b>Istig‘for</b></label><input id="istigfor" type="number" min="0" max="100000" placeholder="marta"></div>
+    <div class="seg"><button type="button" data-add="istigfor" data-n="10">+10</button><button type="button" data-add="istigfor" data-n="33">+33</button><button type="button" data-add="istigfor" data-n="100">+100</button></div>
+    <button class="main">Saqlash</button>
+   </form>
+   <div id="iStats" class="tiles"></div>
+   <div class="scroll"><table id="iTable"></table></div>
+   <p class="note">Ibodat yozuvlarini faqat o‘zingiz ko‘rasiz. Ular ball va reytingga qo‘shilmaydi.</p>
   </section>
 
   <section data-view="fanlar">

@@ -67,6 +67,51 @@ $("logForm").onsubmit = ev => { ev.preventDefault(); guard(async () => {
 $("prev").onclick = () => { dayOff--; renderDay(); };
 $("next").onclick = () => { dayOff++; renderDay(); };
 
+/* Ibodat (shaxsiy) */
+const PRAYERS = ["bomdod","peshin","asr","shom","xufton"];
+const COUNTS = ["salovat","istigfor"];
+let worship = {}, iOff = 0;
+const prayed = r => r ? PRAYERS.filter(k => r[k]).length : 0;
+function fillWorship() {
+  const day = add(today(), iOff), e = worship[day] || {};
+  $("iTitle").textContent = (iOff === 0 ? "Bugun, " : iOff === -1 ? "Kecha, " : "") + short(day);
+  $("iprev").disabled = iOff <= -6; $("inext").disabled = iOff >= 0;
+  $("worshipForm").dataset.day = day;
+  PRAYERS.forEach(k => { $(k).checked = !!e[k]; });
+  COUNTS.forEach(k => { $(k).value = e[k] || ""; });
+}
+function worshipStats() {
+  const tiles = [];
+  for (const [p, label] of [["week", "shu hafta"], ["month", "shu oy"]]) {
+    const ds = range(p, 0).filter(d => d <= today()), sum = f => ds.reduce((a, d) => a + f(worship[d]), 0);
+    tiles.push([sum(prayed) + " / " + ds.length * 5, "namoz, " + label], [sum(r => r?.salovat || 0), "salovat, " + label], [sum(r => r?.istigfor || 0), "istig‘for, " + label]);
+  }
+  let d = today(), c = 0; if (prayed(worship[d]) < 5) d = add(d, -1); while (prayed(worship[d]) === 5) { c++; d = add(d, -1); }
+  tiles.push([c, "kun ketma-ket 5 vaqt"]);
+  $("iStats").replaceChildren(...tiles.map(([v, l]) => { const t = el("div", undefined, "tile"); t.append(el("div", v, "big"), el("small", l)); return t; }));
+  const rows = Object.keys(worship).sort().reverse().slice(0, 14).map(k => worship[k]);
+  $("iTable").replaceChildren(...(rows.length ? [tr(["Kun", "Namoz", "Salovat", "Istig‘for"], true), ...rows.map(r => tr([short(r.day), prayed(r) + " / 5", r.salovat, r.istigfor]))] : [tr(["Hali yozuv yo‘q."])]));
+}
+async function renderWorship() {
+  const id = uid, from = add(today(), -400);
+  const list = await q(sb.from("worship").select("*").eq("user_id", id).gte("day", from));
+  if (id !== uid) return;
+  worship = Object.fromEntries(list.map(r => [r.day, r])); fillWorship(); worshipStats();
+}
+$("worshipForm").onsubmit = ev => { ev.preventDefault(); guard(async () => {
+  const day = $("worshipForm").dataset.day; if (!day) return;
+  const v = { user_id: uid, day };
+  PRAYERS.forEach(k => { v[k] = $(k).checked; });
+  COUNTS.forEach(k => { v[k] = Math.min(100000, Math.max(0, Math.round(+$(k).value || 0))); });
+  const row = await q(sb.from("worship").upsert(v, { onConflict: "user_id,day" }).select().single());
+  worship[row.day] = row; fillWorship(); worshipStats(); say("Saqlandi.");
+}); };
+document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+  const i = $(b.dataset.add); i.value = Math.min(100000, (+i.value || 0) + +b.dataset.n); say("Saqlash tugmasini bosishni unutmang.");
+});
+$("iprev").onclick = () => { iOff--; fillWorship(); };
+$("inext").onclick = () => { iOff++; fillWorship(); };
+
 /* Fanlar va taymer */
 const timerKey = () => "timer:" + uid;
 function getTimer() { try { return JSON.parse(localStorage.getItem(timerKey())); } catch { return null; } }
@@ -183,7 +228,7 @@ function renderBadges() {
 }
 
 /* Sahifalar */
-const VIEWS = { bugun: renderDay, fanlar: renderSubjects, vazifalar: renderTasks, hisobot: renderReport, reyting: renderBoard, yutuqlar: renderBadges, profil: () => { $("pName").value = me().name; } };
+const VIEWS = { bugun: renderDay, ibodat: renderWorship, fanlar: renderSubjects, vazifalar: renderTasks, hisobot: renderReport, reyting: renderBoard, yutuqlar: renderBadges, profil: () => { $("pName").value = me().name; } };
 function route() {
   if (!uid) return;
   const v = Object.hasOwn(VIEWS, location.hash.slice(1)) ? location.hash.slice(1) : "bugun";
@@ -220,6 +265,7 @@ async function start(session) {
   uid = id; mine = {}; profiles = []; who = id; dayOff = 0;
   $("auth").hidden = !!id; $("app").hidden = true; $("logout").hidden = !id;
   $("tasks").replaceChildren();
+  worship = {}; iOff = 0; $("worshipForm").reset(); delete $("worshipForm").dataset.day; $("iStats").replaceChildren(); $("iTable").replaceChildren();
   if (!id) return say("");
   say("Yuklanmoqda…");
   await guard(async () => {

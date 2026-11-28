@@ -103,3 +103,30 @@ language sql stable security invoker set search_path = '' as $$
 $$;
 revoke execute on function public.leaderboard(date, date) from public, anon;
 grant execute on function public.leaderboard(date, date) to authenticated;
+
+-- Ibodat: faqat egasi ko'radi, ball va reytingga kirmaydi
+create table public.worship (
+  user_id uuid not null default auth.uid() references public.profiles(id) on delete cascade,
+  day date not null,
+  bomdod boolean not null default false,
+  peshin boolean not null default false,
+  asr boolean not null default false,
+  shom boolean not null default false,
+  xufton boolean not null default false,
+  salovat int not null default 0 check (salovat between 0 and 100000),
+  istigfor int not null default 0 check (istigfor between 0 and 100000),
+  primary key (user_id, day)
+);
+alter table public.worship enable row level security;
+revoke all on public.worship from anon, authenticated;
+grant select, insert, update on public.worship to authenticated;
+create policy "faqat o'zi ko'radi" on public.worship for select to authenticated
+  using ((select auth.uid()) = user_id);
+create policy "o'z ibodatini qo'shadi" on public.worship for insert to authenticated
+  with check ((select auth.uid()) = user_id
+    and day between (now() at time zone 'Asia/Tashkent')::date - 6 and (now() at time zone 'Asia/Tashkent')::date);
+create policy "o'z ibodatini tuzatadi" on public.worship for update to authenticated
+  using ((select auth.uid()) = user_id
+    and day between (now() at time zone 'Asia/Tashkent')::date - 6 and (now() at time zone 'Asia/Tashkent')::date)
+  with check ((select auth.uid()) = user_id
+    and day between (now() at time zone 'Asia/Tashkent')::date - 6 and (now() at time zone 'Asia/Tashkent')::date);

@@ -3,7 +3,7 @@
 Kundalik odatlarni belgilash, ball yig'ish va foydalanuvchilar reytingi.
 
 ## Bo'limlar
-Bugun · Fanlarim (2 ta shaxsiy fan va taymer) · Vazifalar · Hisobot · Reyting · Yutuqlar · Profil
+Bugun · Ibodat (5 vaqt namoz, salovat, istig'for) · Fanlarim (2 ta shaxsiy fan va taymer) · Vazifalar · Hisobot · Reyting · Yutuqlar · Profil
 
 ## Texnologiya
 Oddiy HTML/CSS/JS va [Supabase](https://supabase.com) (kirish va baza). Yig'ish (build) kerak emas.
@@ -19,4 +19,4 @@ Oddiy HTML/CSS/JS va [Supabase](https://supabase.com) (kirish va baza). Yig'ish 
 ## Xavfsizlik
 - Row Level Security yoqilgan: har kim faqat o'z ma'lumotini o'zgartiradi.
 - Ball bazada hisoblanadi, oxirgi 7 kunnigina belgilash mumkin (Toshkent vaqti).
-- Ism va kundalik natijalar barcha ro'yxatdan o'tganlarga ko'rinadi. Vazifalar shaxsiy.
+- Ism va kundalik natijalar barcha ro'yxatdan o'tganlarga ko'rinadi. Vazifalar va ibodat yozuvlari shaxsiy.
