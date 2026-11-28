@@ -32,4 +32,8 @@ li span{flex:1;min-width:0;overflow-wrap:anywhere}li.done span{text-decoration:l
 .badge.off{opacity:.65}
 fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}legend{font-weight:700;padding:0 0 6px}
 .check{flex-direction:row;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tasbih{display:flex;flex-direction:column;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+.tasbih label{align-items:center}.tasbih input{width:160px;text-align:center}
+button.bead{width:170px;height:170px;border-radius:50%;border:10px solid var(--line);background:var(--acc);color:var(--on);font:800 2.6rem "Bricolage Grotesque",system-ui,sans-serif;font-variant-numeric:tabular-nums;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button.bead:active{transform:scale(.96)}
 .check input{width:20px;height:20px;accent-color:var(--bar)}

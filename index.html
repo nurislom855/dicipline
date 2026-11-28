@@ -53,11 +53,21 @@
      <label class="check"><input id="shom" type="checkbox"> Shom</label>
      <label class="check"><input id="xufton" type="checkbox"> Xufton</label>
     </fieldset>
-    <div class="habit"><label for="salovat"><b>Salovat</b></label><input id="salovat" type="number" min="0" max="100000" placeholder="marta"></div>
-    <div class="seg"><button type="button" data-add="salovat" data-n="10">+10</button><button type="button" data-add="salovat" data-n="33">+33</button><button type="button" data-add="salovat" data-n="100">+100</button></div>
-    <div class="habit"><label for="istigfor"><b>Istig‘for</b></label><input id="istigfor" type="number" min="0" max="100000" placeholder="marta"></div>
-    <div class="seg"><button type="button" data-add="istigfor" data-n="10">+10</button><button type="button" data-add="istigfor" data-n="33">+33</button><button type="button" data-add="istigfor" data-n="100">+100</button></div>
-    <button class="main">Saqlash</button>
+    <div class="tasbih">
+     <b>Salovat</b>
+     <button type="button" class="bead" data-tap="salovat" aria-label="Salovat: bittaga oshirish"><span id="salovatNum">0</span></button>
+     <small id="salovatRound"></small>
+     <div class="seg"><button type="button" data-minus="salovat">−1</button><button type="button" data-reset="salovat">Nollash</button></div>
+     <label>Sonini o‘zingiz kiriting <input id="salovat" type="number" min="0" max="100000" inputmode="numeric" placeholder="0"></label>
+    </div>
+    <div class="tasbih">
+     <b>Istig‘for</b>
+     <button type="button" class="bead" data-tap="istigfor" aria-label="Istig‘for: bittaga oshirish"><span id="istigforNum">0</span></button>
+     <small id="istigforRound"></small>
+     <div class="seg"><button type="button" data-minus="istigfor">−1</button><button type="button" data-reset="istigfor">Nollash</button></div>
+     <label>Sonini o‘zingiz kiriting <input id="istigfor" type="number" min="0" max="100000" inputmode="numeric" placeholder="0"></label>
+    </div>
+    <small id="iSaved" role="status">O‘zgarishlar o‘zi saqlanadi.</small>
    </form>
    <div id="iStats" class="tiles"></div>
    <div class="scroll"><table id="iTable"></table></div>

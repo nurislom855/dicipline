@@ -78,7 +78,8 @@ function fillWorship() {
   $("iprev").disabled = iOff <= -6; $("inext").disabled = iOff >= 0;
   $("worshipForm").dataset.day = day;
   PRAYERS.forEach(k => { $(k).checked = !!e[k]; });
-  COUNTS.forEach(k => { $(k).value = e[k] || ""; });
+  COUNTS.forEach(k => { $(k).value = e[k] || ""; showCount(k); });
+  disarm();
 }
 function worshipStats() {
   const tiles = [];
@@ -92,22 +93,62 @@ function worshipStats() {
   const rows = Object.keys(worship).sort().reverse().slice(0, 14).map(k => worship[k]);
   $("iTable").replaceChildren(...(rows.length ? [tr(["Kun", "Namoz", "Salovat", "Istig‘for"], true), ...rows.map(r => tr([short(r.day), prayed(r) + " / 5", r.salovat, r.istigfor]))] : [tr(["Hali yozuv yo‘q."])]));
 }
+function showCount(k) {
+  const v = +$(k).value || 0;
+  $(k + "Num").textContent = v;
+  $(k + "Round").textContent = "33 talik davra: " + (v && v % 33 === 0 ? 33 : v % 33) + " / 33 · to‘liq davra: " + Math.floor(v / 33);
+}
+// Har bir bosish darhol ekranda, bazaga esa qisqa tanaffusdan keyin ketma-ket yoziladi
+let pending = new Map(), saveWait = null, saving = Promise.resolve();
+function changed() {
+  const day = $("worshipForm").dataset.day; if (!day || !uid) return;
+  const row = { user_id: uid, day };
+  PRAYERS.forEach(k => { row[k] = $(k).checked; });
+  COUNTS.forEach(k => { row[k] = Math.min(100000, Math.max(0, Math.round(+$(k).value || 0))); showCount(k); });
+  worship[day] = row; pending.set(day, row); worshipStats();
+  $("iSaved").textContent = "Saqlanmoqda…";
+  clearTimeout(saveWait); saveWait = setTimeout(flush, 800);
+}
+function flush() {
+  clearTimeout(saveWait);
+  saving = saving.then(async () => {
+    for (const [day, row] of [...pending]) {
+      if (row.user_id !== uid) { pending.delete(day); continue; }
+      await q(sb.from("worship").upsert(row, { onConflict: "user_id,day" }));
+      if (pending.get(day) === row) pending.delete(day);
+    }
+    if (!pending.size) $("iSaved").textContent = "Saqlandi.";
+  }).catch(e => {
+    console.error(e); $("iSaved").textContent = "Saqlanmadi. Internetni tekshiring, qayta urinilmoqda…";
+    clearTimeout(saveWait); saveWait = setTimeout(flush, 5000);
+  });
+  return saving;
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden && pending.size) flush(); });
+addEventListener("beforeunload", e => { if (pending.size) { flush(); e.preventDefault(); } });
 async function renderWorship() {
   const id = uid, from = add(today(), -400);
+  await flush();
   const list = await q(sb.from("worship").select("*").eq("user_id", id).gte("day", from));
   if (id !== uid) return;
-  worship = Object.fromEntries(list.map(r => [r.day, r])); fillWorship(); worshipStats();
+  worship = Object.fromEntries(list.map(r => [r.day, r]));
+  pending.forEach((row, day) => { worship[day] = row; });
+  fillWorship(); worshipStats();
 }
-$("worshipForm").onsubmit = ev => { ev.preventDefault(); guard(async () => {
-  const day = $("worshipForm").dataset.day; if (!day) return;
-  const v = { user_id: uid, day };
-  PRAYERS.forEach(k => { v[k] = $(k).checked; });
-  COUNTS.forEach(k => { v[k] = Math.min(100000, Math.max(0, Math.round(+$(k).value || 0))); });
-  const row = await q(sb.from("worship").upsert(v, { onConflict: "user_id,day" }).select().single());
-  worship[row.day] = row; fillWorship(); worshipStats(); say("Saqlandi.");
-}); };
-document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
-  const i = $(b.dataset.add); i.value = Math.min(100000, (+i.value || 0) + +b.dataset.n); say("Saqlash tugmasini bosishni unutmang.");
+$("worshipForm").onsubmit = ev => ev.preventDefault();
+$("worshipForm").oninput = changed;
+function setCount(k, v) { $(k).value = Math.min(100000, Math.max(0, v)); changed(); }
+document.querySelectorAll("[data-tap]").forEach(b => b.onclick = () => {
+  const k = b.dataset.tap; if (!$("worshipForm").dataset.day) return;
+  disarm(); setCount(k, (+$(k).value || 0) + 1);
+  if (+$(k).value % 33 === 0) navigator.vibrate?.(200);
+});
+document.querySelectorAll("[data-minus]").forEach(b => b.onclick = () => { disarm(); setCount(b.dataset.minus, (+$(b.dataset.minus).value || 0) - 1); });
+// Tasodifan o'chib ketmasligi uchun nollash ikki marta bosiladi
+function disarm() { document.querySelectorAll("[data-reset]").forEach(b => { b.textContent = "Nollash"; delete b.dataset.armed; }); }
+document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
+  if (!b.dataset.armed) { disarm(); b.dataset.armed = "1"; b.textContent = "Rostdan nollansinmi?"; return; }
+  disarm(); setCount(b.dataset.reset, 0);
 });
 $("iprev").onclick = () => { iOff--; fillWorship(); };
 $("inext").onclick = () => { iOff++; fillWorship(); };
@@ -257,7 +298,7 @@ $("authForm").onsubmit = ev => { ev.preventDefault(); guard(async () => {
     } else await q(sb.auth.signInWithPassword(cred));
   } finally { $("authBtn").disabled = false; }
 }); };
-$("logout").onclick = () => guard(async () => { await q(sb.auth.signOut()); location.hash = ""; });
+$("logout").onclick = () => guard(async () => { await flush(); await q(sb.auth.signOut()); location.hash = ""; });
 
 async function start(session) {
   const id = session?.user.id || null;
@@ -265,7 +306,7 @@ async function start(session) {
   uid = id; mine = {}; profiles = []; who = id; dayOff = 0;
   $("auth").hidden = !!id; $("app").hidden = true; $("logout").hidden = !id;
   $("tasks").replaceChildren();
-  worship = {}; iOff = 0; $("worshipForm").reset(); delete $("worshipForm").dataset.day; $("iStats").replaceChildren(); $("iTable").replaceChildren();
+  worship = {}; iOff = 0; pending.clear(); clearTimeout(saveWait); $("worshipForm").reset(); delete $("worshipForm").dataset.day; $("iStats").replaceChildren(); $("iTable").replaceChildren();
   if (!id) return say("");
   say("Yuklanmoqda…");
   await guard(async () => {
