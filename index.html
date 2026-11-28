@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odatlar Reytingi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+ <header class="row"><h1>Odatlar Reytingi</h1><button id="logout" hidden>Chiqish</button></header>
+ <p class="note" id="status" role="status">Yuklanmoqda…</p>
+
+ <section id="auth" hidden>
+  <h2 id="authTitle">Kirish</h2>
+  <form id="authForm" class="stack">
+   <label id="nameRow" hidden>Ismingiz <input id="aName" maxlength="30" autocomplete="name"></label>
+   <label>Email <input id="aEmail" type="email" required autocomplete="email"></label>
+   <label>Parol <input id="aPass" type="password" required minlength="8" autocomplete="current-password"></label>
+   <button class="main" id="authBtn">Kirish</button>
+  </form>
+  <button id="authSwitch">Hisobim yo‘q, ro‘yxatdan o‘taman</button>
+ </section>
+
+ <div id="app" class="stack" hidden>
+  <nav id="nav">
+   <a href="#bugun">Bugun</a><a href="#fanlar">Fanlarim</a><a href="#vazifalar">Vazifalar</a><a href="#hisobot">Hisobot</a><a href="#reyting">Reyting</a><a href="#yutuqlar">Yutuqlar</a><a href="#profil">Profil</a>
+  </nav>
+
+  <section data-view="bugun">
+   <div class="row"><button id="prev" aria-label="Oldingi kun">‹</button><h2 id="dayTitle"></h2><button id="next" aria-label="Keyingi kun">›</button></div>
+   <div class="row start"><div><div class="big" id="pts">0</div><p class="note">/ 100 ball</p></div><div><div class="big" id="streak">0</div><p class="note">kun ketma-ket</p></div></div>
+   <progress id="bar" max="100" value="0"></progress>
+   <form id="logForm" class="stack">
+    <label class="habit"><span><b id="l1"></b><small>30 daqiqa = 10 ball, ko‘pi bilan 20</small></span><input id="fan1_min" type="number" min="0" max="1440" placeholder="daqiqa"></label>
+    <label class="habit"><span><b id="l2"></b><small>30 daqiqa = 10 ball, ko‘pi bilan 20</small></span><input id="fan2_min" type="number" min="0" max="1440" placeholder="daqiqa"></label>
+    <label class="habit"><span><b>Badan tarbiya</b><small>15 daqiqa = 10 ball, ko‘pi bilan 20</small></span><input id="sport_min" type="number" min="0" max="1440" placeholder="daqiqa"></label>
+    <label class="habit"><span><b>Uxlashga yotish</b><small>23:00 gacha 20, 00:00 gacha 15, 01:00 gacha 5 ball</small></span><input id="bedtime" type="time"></label>
+    <label class="habit"><span><b>Kitob o‘qish</b><small>10 bet = 5 ball, ko‘pi bilan 10</small></span><input id="pages" type="number" min="0" max="2000" placeholder="bet"></label>
+    <label class="habit"><span><b>Suv ichish</b><small>4 stakan 5 ball, 8 stakan 10 ball</small></span><input id="water" type="number" min="0" max="40" placeholder="stakan"></label>
+    <button class="main">Saqlash</button>
+   </form>
+  </section>
+
+  <section data-view="fanlar">
+   <h2>Mening 2 ta fanim</h2>
+   <form id="fanForm" class="stack">
+    <label>1-fan nomi <input id="fan1" required maxlength="40"></label>
+    <label>2-fan nomi <input id="fan2" required maxlength="40"></label>
+    <button class="main">Nomlarni saqlash</button>
+   </form>
+   <div id="subjects" class="tiles"></div>
+   <p class="note">Taymerni to‘xtatganingizda daqiqalar bugungi kunga qo‘shiladi.</p>
+  </section>
+
+  <section data-view="vazifalar">
+   <h2>Vazifalarim</h2>
+   <form id="taskForm" class="row"><input id="taskTitle" required maxlength="200" placeholder="Yangi vazifa" aria-label="Yangi vazifa"><button class="main">Qo‘shish</button></form>
+   <ul id="tasks"></ul>
+   <p class="note">Vazifalarni faqat o‘zingiz ko‘rasiz.</p>
+  </section>
+
+  <section data-view="hisobot">
+   <div class="row"><div class="seg" id="rp"><button data-p="week">Hafta</button><button data-p="month">Oy</button></div><select id="who" aria-label="Foydalanuvchi"></select></div>
+   <div class="row"><button id="rprev" aria-label="Oldingi davr">‹</button><h2 id="rtitle"></h2><button id="rnext" aria-label="Keyingi davr">›</button></div>
+   <div class="tiles" id="tiles"></div>
+   <div class="chart" id="chart"></div><div class="xl" id="xl"></div>
+   <div class="scroll"><table id="dtable"></table></div>
+  </section>
+
+  <section data-view="reyting">
+   <h2>Kim ko‘proq amal qilyapti</h2>
+   <div class="seg" id="lp"><button data-p="week">Shu hafta</button><button data-p="month">Shu oy</button><button data-p="all">Umumiy</button></div>
+   <div class="scroll"><table id="board"></table></div>
+  </section>
+
+  <section data-view="yutuqlar"><h2>Yutuqlarim</h2><div id="badges" class="stack"></div></section>
+
+  <section data-view="profil"><h2>Profil</h2>
+   <form id="nameForm" class="row"><input id="pName" required maxlength="30" aria-label="Ismingiz"><button class="main">Ismni saqlash</button></form>
+   <p class="note">Ismingiz va kundalik natijalaringizni ro‘yxatdan o‘tgan barcha foydalanuvchilar ko‘radi.</p>
+  </section>
+ </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
