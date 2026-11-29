@@ -5,7 +5,7 @@ Kundalik odatlarni belgilash, ball yig'ish va foydalanuvchilar reytingi.
 ## Bo'limlar
 Bugun · Ibodat (5 vaqt namoz, salovat, istig'for) · Fanlarim (2 ta shaxsiy fan va taymer) · Vazifalar · Hisobot · Reyting · Yutuqlar · Profil
 
-Tungi uyqu: soat 00:00 dan keyin yotilsa ham oldingi kunga yoziladi (masalan, 29-noyabr 01:30 → 28-noyabr).
+Uyqu: har kunning uyqusi o'sha kunga yoziladi, 00:00 dan keyin yotilsa ham (masalan, 30-noyabr 01:30 → 29-noyabr).
 
 ## Texnologiya
 Oddiy HTML/CSS/JS va [Supabase](https://supabase.com) (kirish va baza). Yig'ish (build) kerak emas.

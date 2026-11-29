@@ -51,13 +51,13 @@ function renderDay() {
   $("prev").disabled = dayOff <= -6; $("next").disabled = dayOff >= 0;
   $("l1").textContent = me().fan1; $("l2").textContent = me().fan2;
   NUM.forEach(k => { $(k).value = e[k] || ""; });
-  // Tungi uyqu oldingi kunga yoziladi: soat 00:00 dan keyin yotilsa ham
-  const night = add(day, -1), closed = dayOff <= -6;
-  $("bedTitle").textContent = short(night) + " kechasi yotish";
-  $("bedHint").textContent = closed ? "Bu kechani o‘zgartirish muddati o‘tgan."
-    : "00:00 dan keyin yotgan bo‘lsangiz ham shu yerga. 23:00 gacha 10, 00:00 gacha 5 ball.";
-  $("bedtime").value = (mine[night]?.bedtime || "").slice(0, 5);
-  $("bedtime").disabled = closed;
+  // Har bir kunning uyqusi o'sha kunga yoziladi, soat 00:00 dan keyin yotilsa ham
+  $("bedTitle").textContent = short(day) + " kuni uxlash";
+  $("bedHint").textContent = short(day) + " kechasi soat nechada yotdingiz? 00:00 dan keyin (" + short(add(day, 1)) + " da) bo‘lsa ham shu yerga. 23:00 gacha 10, 00:00 gacha 5 ball.";
+  $("bedtime").value = (e.bedtime || "").slice(0, 5);
+  const before = add(day, -1);
+  $("lastNight").hidden = dayOff !== 0 || !!mine[before]?.bedtime;
+  $("lastNight").textContent = short(before) + " kungi uyqu yozilmagan. Kiritish";
   $("wake_time").value = (e.wake_time || "").slice(0, 5);
   $("pts").textContent = $("bar").value = e.points || 0;
   $("streak").textContent = streak(mine);
@@ -67,16 +67,14 @@ async function saveLog(day, values) {
   mine[row.day] = row;
 }
 $("logForm").onsubmit = ev => { ev.preventDefault(); guard(async () => {
-  const day = add(today(), dayOff), v = { wake_time: $("wake_time").value || null };
-  const night = add(day, -1), bed = $("bedtime").value || null;
-  const bedChanged = !$("bedtime").disabled && bed !== ((mine[night]?.bedtime || "").slice(0, 5) || null);
-  if (bedChanged && bed && bed >= "08:00" && bed < "18:00")
+  const day = add(today(), dayOff), bed = $("bedtime").value || null;
+  const v = { bedtime: bed, wake_time: $("wake_time").value || null };
+  if (bed && bed !== (mine[day]?.bedtime || "").slice(0, 5) && bed >= "08:00" && bed < "18:00")
     return say("Yotish vaqti kunduzga to‘g‘ri kelyapti. 24 soatlik ko‘rinishda yozing: kechki 11 bu 23:00, tungi 12 bu 00:00.");
   NUM.forEach(k => { v[k] = Math.max(0, Math.round(+$(k).value || 0)); });
-  if (bedChanged) await saveLog(night, { bedtime: bed });
-  await saveLog(day, v); renderDay();
-  say(bedChanged ? "Saqlandi. Yotish vaqti " + short(night) + " hisobiga yozildi." : "Saqlandi.");
+  await saveLog(day, v); renderDay(); say("Saqlandi.");
 }); };
+$("lastNight").onclick = () => { dayOff = -1; renderDay(); $("bedtime").focus(); };
 $("prev").onclick = () => { dayOff--; renderDay(); };
 $("next").onclick = () => { dayOff++; renderDay(); };
 
@@ -242,7 +240,7 @@ async function renderReport() {
     [sum("pages"), "bet kitob"], [sum("water"), "stakan suv"]].map(([v, l]) => { const t = el("div", undefined, "tile"); t.append(el("div", v, "big"), el("small", l)); return t; }));
   $("chart").replaceChildren(...ds.map(d => { const i = el("i"), v = days[d]?.points || 0; i.style.height = v + "%"; i.title = short(d) + ": " + v + " ball"; return i; }));
   $("xl").replaceChildren(...ds.map((d, i) => el("span", rp === "week" ? HK[D(d).getUTCDay()] : i % 5 === 0 ? i + 1 : "")));
-  $("dtable").replaceChildren(...(rows.length ? [tr(["Kun", p.fan1, p.fan2, "Sport", "Turdi", "Tunda yotdi", "Bet", "Suv", "Ball"], true),
+  $("dtable").replaceChildren(...(rows.length ? [tr(["Kun", p.fan1, p.fan2, "Sport", "Turdi", "Yotdi", "Bet", "Suv", "Ball"], true),
     ...rows.slice().reverse().map(r => tr([short(r.day), r.fan1_min, r.fan2_min, r.sport_min, (r.wake_time || "–").slice(0, 5), (r.bedtime || "–").slice(0, 5), r.pages, r.water, r.points]))] : [tr(["Bu davrda yozuv yo‘q."])]));
 }
 $("rp").onclick = e => { if (e.target.dataset.p) { rp = e.target.dataset.p; roff = 0; route(); } };
