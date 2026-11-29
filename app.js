@@ -52,6 +52,7 @@ function renderDay() {
   $("l1").textContent = me().fan1; $("l2").textContent = me().fan2;
   NUM.forEach(k => { $(k).value = e[k] || ""; });
   $("bedtime").value = (e.bedtime || "").slice(0, 5);
+  $("wake_time").value = (e.wake_time || "").slice(0, 5);
   $("pts").textContent = $("bar").value = e.points || 0;
   $("streak").textContent = streak(mine);
 }
@@ -60,7 +61,7 @@ async function saveLog(day, values) {
   mine[row.day] = row;
 }
 $("logForm").onsubmit = ev => { ev.preventDefault(); guard(async () => {
-  const day = add(today(), dayOff), v = { bedtime: $("bedtime").value || null };
+  const day = add(today(), dayOff), v = { bedtime: $("bedtime").value || null, wake_time: $("wake_time").value || null };
   NUM.forEach(k => { v[k] = Math.max(0, Math.round(+$(k).value || 0)); });
   await saveLog(day, v); renderDay(); say("Saqlandi.");
 }); };
@@ -219,16 +220,18 @@ async function renderReport() {
   const p = profiles.find(x => x.id === who), ds = range(rp, roff);
   const rows = ds.map(d => days[d]).filter(Boolean), sum = k => rows.reduce((a, r) => a + r[k], 0);
   const beds = rows.map(r => r.bedtime && r.bedtime.split(":").slice(0, 2).map(Number)).filter(b => b && (b[0] >= 18 || b[0] < 12)).map(([h, m]) => h * 60 + m + (h < 12 ? 1440 : 0));
+  const wakes = rows.map(r => r.wake_time && r.wake_time.split(":").slice(0, 2).map(Number)).filter(w => w && w[0] >= 3 && w[0] < 15).map(([h, m]) => h * 60 + m);
   $("rtitle").textContent = rp === "week" ? short(ds[0]) + " – " + short(ds[6]) : OY[D(ds[0]).getUTCMonth()] + " " + D(ds[0]).getUTCFullYear();
   $("rnext").disabled = roff >= 0;
   $("tiles").replaceChildren(...[[sum("points"), "jami ball"], [rows.length ? Math.round(sum("points") / rows.length) : 0, "o‘rtacha kunlik ball"],
     [hours(sum("fan1_min")), p.fan1], [hours(sum("fan2_min")), p.fan2], [hours(sum("sport_min")), "badan tarbiya"],
     [clock(beds.length ? Math.round(beds.reduce((a, b) => a + b, 0) / beds.length) : null), "o‘rtacha yotish vaqti"],
+    [clock(wakes.length ? Math.round(wakes.reduce((a, b) => a + b, 0) / wakes.length) : null), "o‘rtacha turish vaqti"],
     [sum("pages"), "bet kitob"], [sum("water"), "stakan suv"]].map(([v, l]) => { const t = el("div", undefined, "tile"); t.append(el("div", v, "big"), el("small", l)); return t; }));
   $("chart").replaceChildren(...ds.map(d => { const i = el("i"), v = days[d]?.points || 0; i.style.height = v + "%"; i.title = short(d) + ": " + v + " ball"; return i; }));
   $("xl").replaceChildren(...ds.map((d, i) => el("span", rp === "week" ? HK[D(d).getUTCDay()] : i % 5 === 0 ? i + 1 : "")));
-  $("dtable").replaceChildren(...(rows.length ? [tr(["Kun", p.fan1, p.fan2, "Sport", "Yotdi", "Bet", "Suv", "Ball"], true),
-    ...rows.slice().reverse().map(r => tr([short(r.day), r.fan1_min, r.fan2_min, r.sport_min, (r.bedtime || "–").slice(0, 5), r.pages, r.water, r.points]))] : [tr(["Bu davrda yozuv yo‘q."])]));
+  $("dtable").replaceChildren(...(rows.length ? [tr(["Kun", p.fan1, p.fan2, "Sport", "Turdi", "Yotdi", "Bet", "Suv", "Ball"], true),
+    ...rows.slice().reverse().map(r => tr([short(r.day), r.fan1_min, r.fan2_min, r.sport_min, (r.wake_time || "–").slice(0, 5), (r.bedtime || "–").slice(0, 5), r.pages, r.water, r.points]))] : [tr(["Bu davrda yozuv yo‘q."])]));
 }
 $("rp").onclick = e => { if (e.target.dataset.p) { rp = e.target.dataset.p; roff = 0; route(); } };
 $("rprev").onclick = () => { roff--; route(); };
@@ -241,9 +244,9 @@ async function renderBoard() {
   const list = await q(sb.rpc("leaderboard", { from_day: ds ? ds[0] : "2000-01-01", to_day: today() }));
   if (period !== lp) return;
   let rank = 0, last = null;
-  $("board").replaceChildren(tr(["O‘rin", "Ism", "Ball", "Fanlar", "Sport", "Kitob", "Uyqu"], true), ...list.map((r, i) => {
+  $("board").replaceChildren(tr(["O‘rin", "Ism", "Ball", "Fanlar", "Sport", "Kitob", "Yotish", "Turish"], true), ...list.map((r, i) => {
     if (r.points !== last) { rank = i + 1; last = r.points; }
-    return tr([rank, r.name + (r.user_id === uid ? " (men)" : ""), r.points, hours(r.study_min), r.sport_days + " kun", r.pages + " bet", clock(r.avg_bed_min)], false, r.user_id === uid ? "me" : "");
+    return tr([rank, r.name + (r.user_id === uid ? " (men)" : ""), r.points, hours(r.study_min), r.sport_days + " kun", r.pages + " bet", clock(r.avg_bed_min), clock(r.avg_wake_min)], false, r.user_id === uid ? "me" : "");
   }));
 }
 $("lp").onclick = e => { if (e.target.dataset.p) { lp = e.target.dataset.p; route(); } };

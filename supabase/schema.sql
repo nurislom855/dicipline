@@ -130,3 +130,51 @@ create policy "o'z ibodatini tuzatadi" on public.worship for update to authentic
     and day between (now() at time zone 'Asia/Tashkent')::date - 6 and (now() at time zone 'Asia/Tashkent')::date)
   with check ((select auth.uid()) = user_id
     and day between (now() at time zone 'Asia/Tashkent')::date - 6 and (now() at time zone 'Asia/Tashkent')::date);
+
+-- Ertalab turish vaqti: uyqu balli yotish (10) va turish (10) ga bo'lindi
+alter table public.logs add column wake_time time;
+grant insert (wake_time), update (wake_time) on public.logs to authenticated;
+alter table public.logs alter column points set expression as (
+    least(20, fan1_min / 30 * 10)
+  + least(20, fan2_min / 30 * 10)
+  + least(20, sport_min / 15 * 10)
+  + case
+      when bedtime is null then 0
+      when bedtime >= time '18:00' and bedtime <= time '23:00' then 10
+      when bedtime > time '23:00' or bedtime = time '00:00' then 5
+      else 0
+    end
+  + case
+      when wake_time is null then 0
+      when wake_time >= time '03:00' and wake_time <= time '06:00' then 10
+      when wake_time > time '06:00' and wake_time <= time '07:00' then 5
+      else 0
+    end
+  + least(10, pages / 10 * 5)
+  + case when water >= 8 then 10 when water >= 4 then 5 else 0 end
+);
+drop function public.leaderboard(date, date);
+create function public.leaderboard(from_day date, to_day date)
+returns table (user_id uuid, name text, points bigint, study_min bigint, sport_days bigint, pages bigint, avg_bed_min int, avg_wake_min int)
+language sql stable security invoker set search_path = '' as $$
+  select p.id, p.name,
+    coalesce(sum(l.points), 0),
+    coalesce(sum(l.fan1_min + l.fan2_min), 0),
+    count(*) filter (where l.sport_min > 0),
+    coalesce(sum(l.pages), 0),
+    round(avg(
+      case
+        when l.bedtime >= time '18:00' then extract(hour from l.bedtime) * 60 + extract(minute from l.bedtime)
+        when l.bedtime < time '12:00' then extract(hour from l.bedtime) * 60 + extract(minute from l.bedtime) + 1440
+      end))::int,
+    round(avg(
+      case when l.wake_time >= time '03:00' and l.wake_time < time '15:00'
+        then extract(hour from l.wake_time) * 60 + extract(minute from l.wake_time)
+      end))::int
+  from public.profiles p
+  left join public.logs l on l.user_id = p.id and l.day between from_day and to_day
+  group by p.id, p.name
+  order by 3 desc, p.name
+$$;
+revoke execute on function public.leaderboard(date, date) from public, anon;
+grant execute on function public.leaderboard(date, date) to authenticated;
